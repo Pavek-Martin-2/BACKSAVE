@@ -20,7 +20,7 @@ void normalize(char *s) {
 
     for (i = 0; i < len; i++) {
         if (s[i] >= 'a' && s[i] <= 'z')
-            s[i] -= 32;
+	  s[i] -= 32;
     }
 
     if (len > 3 && s[len-1] == '\\')
@@ -29,11 +29,11 @@ void normalize(char *s) {
 
 int main(int argc, char *argv[]) {
 
-    struct XX xx[200]; // tady asi casem menit 200 (pridavat)
+    struct XX xx[150]; // ted je 125 radku z hrama
     int pocet = 0;
 
-    char pwd[128];
-    char sv[128] = "NONE";
+    char pwd[128]; // tohle je dika nejaky cesty
+    char sv[128] = "NONE"; // z poctem radku z hrama to nesovysi
     int nalezeno = 0;
 
     FILE *f;
@@ -46,7 +46,7 @@ int main(int argc, char *argv[]) {
     struct time t;
 
     char archiv[256];
-    char cmd_fast[] = "config -set cpu cycles=30000";
+    char cmd_fast[] = "config -set cpu cycles=50000";
     char cmd_slow[] = "config -set cpu cycles=auto";
     char cmd_arj[512];
     char cmd_test[512];
@@ -83,20 +83,20 @@ int main(int argc, char *argv[]) {
 
     while (!feof(f) && pocet < 200) { // a tady taky casem menit 200 (pridavat)
         if (fgets(line, sizeof(line), f)) {
-            strednik = strchr(line, ';');
-            if (strednik) {
-                *strednik = 0;
-                strcpy(xx[pocet].path, line);
-                strcpy(xx[pocet].mask, strednik + 1);
+	  strednik = strchr(line, ';');
+	  if (strednik) {
+	      *strednik = 0;
+	      strcpy(xx[pocet].path, line);
+	      strcpy(xx[pocet].mask, strednik + 1);
 
-                l = strlen(xx[pocet].mask);
-                if (l > 0 && xx[pocet].mask[l-1] == '\n')
-                    xx[pocet].mask[l-1] = 0;
+	      l = strlen(xx[pocet].mask);
+	      if (l > 0 && xx[pocet].mask[l-1] == '\n')
+		xx[pocet].mask[l-1] = 0;
 
-                normalize(xx[pocet].path);
+	      normalize(xx[pocet].path);
 
-                pocet++;
-            }
+	      pocet++;
+	  }
         }
     }
     fclose(f);
@@ -110,8 +110,8 @@ int main(int argc, char *argv[]) {
     /* najit masku */
     for (i = 0; i < pocet; i++) {
         if (stricmp(pwd, xx[i].path) == 0) {
-            strcpy(sv, xx[i].mask);
-            nalezeno = 1;
+	  strcpy(sv, xx[i].mask);
+	  nalezeno = 1;
         }
     }
 
@@ -139,11 +139,11 @@ int main(int argc, char *argv[]) {
     gettime(&t);
 
     sprintf(archiv, "%s\\%02d%02d%02d%02d.arj",
-            pwd,
-            d.da_day,
-            d.da_mon,
-            d.da_year % 100,
-            t.ti_hour);
+	  pwd,
+	  d.da_day,
+	  d.da_mon,
+	  d.da_year % 100,
+	  t.ti_hour);
 
     /* vytvoreni prikazu(nedavat "arj.exe" ale jen "arj", jinak blbne ?) */
     sprintf(cmd_arj, "arj a -r -m4 %s %s", archiv, sv);
